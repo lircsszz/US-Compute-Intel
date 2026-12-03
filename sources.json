@@ -1,0 +1,339 @@
+{
+  "sources": [
+    {
+      "id": "google_news_datacenter",
+      "name": "Google News · 美国数据中心",
+      "type": "news",
+      "url": "https://news.google.com/rss/search?q=%22data+center%22+AI+when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "project",
+      "enabled": true
+    },
+    {
+      "id": "google_news_chips",
+      "name": "Google News · AI 芯片与出口管制",
+      "type": "news",
+      "url": "https://news.google.com/rss/search?q=%22AI+chip%22+export+controls+when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "chip",
+      "enabled": true
+    },
+    {
+      "id": "google_news_power",
+      "name": "Google News · 数据中心电力",
+      "type": "news",
+      "url": "https://news.google.com/rss/search?q=data+center+electricity+utility+when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "power",
+      "enabled": true
+    },
+    {
+      "id": "google_news_policy",
+      "name": "Google News · 州级政策",
+      "type": "news",
+      "url": "https://news.google.com/rss/search?q=data+center+state+policy+when%3A7d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "google_news_capex",
+      "name": "Google News · 超大规模资本开支",
+      "type": "news",
+      "url": "https://news.google.com/rss/search?q=hyperscaler+capex+data+center+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "company",
+      "enabled": true
+    },
+    {
+      "id": "google_news_risk",
+      "name": "Google News · 社区与诉讼",
+      "type": "news",
+      "url": "https://news.google.com/rss/search?q=data+center+opposition+lawsuit+when%3A14d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "risk",
+      "enabled": true
+    },
+    {
+      "id": "whitehouse_actions",
+      "name": "白宫 · 总统行动",
+      "type": "official",
+      "url": "https://www.whitehouse.gov/presidential-actions/feed/",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "doe_news",
+      "name": "美国能源部 · 新闻",
+      "type": "official",
+      "url": "https://www.energy.gov/rss/news",
+      "method": "rss",
+      "category_hint": "power",
+      "enabled": true
+    },
+    {
+      "id": "dcd",
+      "name": "Data Center Dynamics",
+      "type": "industry",
+      "url": "https://www.datacenterdynamics.com/en/rss/",
+      "method": "rss",
+      "category_hint": "project",
+      "enabled": true
+    },
+    {
+      "id": "cnbc_technology",
+      "name": "CNBC · Technology",
+      "type": "industry",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "method": "rss",
+      "category_hint": "company",
+      "enabled": true
+    },
+    {
+      "id": "federal_register_datacenter",
+      "name": "Federal Register · data center",
+      "type": "official",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=%22data%20center%22&per_page=40&order=newest",
+      "method": "federal_register",
+      "category_hint": "policy",
+      "filter_terms": [
+        "data center",
+        "data centre",
+        "datacenter"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "federal_register_export",
+      "name": "Federal Register · export controls",
+      "type": "official",
+      "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=%22export%20controls%22&per_page=40&order=newest",
+      "method": "federal_register",
+      "category_hint": "chip",
+      "filter_terms": [
+        "export control",
+        "semiconductor",
+        "advanced computing",
+        "chip"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "sec_edgar",
+      "name": "SEC EDGAR · 全文检索",
+      "type": "official",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22data%20center%22",
+      "method": "sec_edgar",
+      "category_hint": "company",
+      "enabled": true
+    },
+    {
+      "id": "google_news_ferc",
+      "name": "Google News · FERC",
+      "type": "official_news",
+      "url": "https://news.google.com/rss/search?q=site%3Aferc.gov+data+center+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "power",
+      "enabled": true
+    },
+    {
+      "id": "google_news_congress",
+      "name": "Google News · Congress.gov",
+      "type": "official_news",
+      "url": "https://news.google.com/rss/search?q=site%3Acongress.gov+data+center+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "google_news_whitehouse",
+      "name": "Google News · White House",
+      "type": "official_news",
+      "url": "https://news.google.com/rss/search?q=site%3Awhitehouse.gov+%22data+center%22+when%3A30d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_rand",
+      "name": "RAND Corporation（兰德公司）· 算力与AI报告",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Arand.org+(%22AI+compute%22+OR+%22data+center%22+OR+semiconductor+OR+%22AI+chip%22+OR+%22export+control%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_csis",
+      "name": "CSIS（战略与国际问题研究中心）· 算力与芯片",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Acsis.org+(%22AI+compute%22+OR+%22data+center%22+OR+semiconductor+OR+%22export+control%22+OR+GPU)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "chip",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_cset",
+      "name": "CSET（乔治城大学安全与新兴技术中心）· 算力研究",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Acset.georgetown.edu+(compute+OR+%22data+center%22+OR+semiconductor+OR+chip+OR+GPU)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "chip",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_cnas",
+      "name": "CNAS（新美国安全中心）· 算力与芯片安全",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Acnas.org+(compute+OR+%22data+center%22+OR+semiconductor+OR+%22AI+chip%22+OR+%22export+control%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "chip",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_epoch_ai",
+      "name": "Epoch AI · 算力趋势与数据中心研究",
+      "type": "think_tank",
+      "url": "https://epochai.substack.com/feed",
+      "method": "rss",
+      "category_hint": "project",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_ifp",
+      "name": "IFP（进步研究所）· 美国算力基础设施",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Aifp.org+(compute+OR+%22data+center%22+OR+semiconductor+OR+chip+OR+%22export+control%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "power",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_brookings",
+      "name": "Brookings（布鲁金斯学会）· 数据中心与AI算力",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Abrookings.edu+(%22AI+compute%22+OR+%22data+center%22+OR+semiconductor+OR+%22AI+chip%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_carnegie",
+      "name": "Carnegie Endowment（卡内基国际和平研究院）· 算力地缘政治",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Acarnegieendowment.org+(compute+OR+%22data+center%22+OR+semiconductor+OR+%22AI+chip%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_stanford_hai",
+      "name": "Stanford HAI（斯坦福AI研究所）· 算力与基础设施",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Ahai.stanford.edu+(compute+OR+%22data+center%22+OR+semiconductor+OR+GPU+OR+infrastructure)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "project",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_itif",
+      "name": "ITIF（美国信息技术与创新基金会）· 半导体与算力政策",
+      "type": "think_tank",
+      "url": "https://itif.org/feed/rss.xml",
+      "method": "rss",
+      "category_hint": "chip",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_atlantic_council",
+      "name": "Atlantic Council（大西洋理事会）· AI供应链与算力",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Aatlanticcouncil.org+(%22AI+compute%22+OR+%22data+center%22+OR+semiconductor+OR+%22AI+supply+chain%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_cfr",
+      "name": "CFR（美国外交关系协会）· 数据中心与算力战略",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Acfr.org+(%22data+center%22+OR+%22AI+compute%22+OR+semiconductor+OR+%22AI+chip%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_scsp",
+      "name": "SCSP（特别竞争研究项目）· AI基础设施与竞争力",
+      "type": "think_tank",
+      "url": "https://scsp222.substack.com/feed",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_govai",
+      "name": "GovAI（牛津AI治理中心）· 算力治理研究",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Agovernance.ai+(compute+OR+%22data+center%22+OR+chip+OR+semiconductor)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_belfer",
+      "name": "Harvard Belfer Center（哈佛贝尔弗中心）· 关键技术与芯片",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Abelfercenter.org+(compute+OR+semiconductor+OR+%22data+center%22+OR+%22AI+chip%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "chip",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_hoover",
+      "name": "Hoover Institution（斯坦福胡佛研究所）· 芯片与出口管制",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Ahoover.org+(%22data+center%22+OR+semiconductor+OR+%22AI+compute%22+OR+%22export+control%22)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_aei",
+      "name": "AEI（美国企业研究所）· 算力电力与芯片管制",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Aaei.org+(%22data+center%22+OR+%22AI+compute%22+OR+semiconductor+OR+%22AI+chip%22+OR+Nvidia)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "power",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_bruegel",
+      "name": "Bruegel（欧洲布鲁盖尔研究所）· 欧美AI算力政策",
+      "type": "think_tank",
+      "url": "https://www.bruegel.org/rss?type=pub",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_chatham_house",
+      "name": "Chatham House（英国皇家国际事务研究所）· 算力与数据中心",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Achathamhouse.org+(compute+OR+%22data+centre%22+OR+%22data+center%22+OR+semiconductor)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "risk",
+      "enabled": true
+    },
+    {
+      "id": "thinktank_oecd",
+      "name": "OECD（经合组织）· AI Compute 政策观测",
+      "type": "think_tank",
+      "url": "https://news.google.com/rss/search?q=site%3Aoecd.org+(%22AI+compute%22+OR+%22data+center%22+OR+semiconductor)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
+      "method": "rss",
+      "category_hint": "policy",
+      "enabled": true
+    }
+  ]
+}
