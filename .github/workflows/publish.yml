@@ -1,0 +1,106 @@
+name: Publish
+
+# 每 2 小时抓取一次并重新导出静态站点；08:00 CST 出日报，周一 08:15 CST 出周报。
+# GitHub 的 cron 是 UTC：00:00 UTC = 08:00 Asia/Shanghai。
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 */2 * * *"   # 抓取 + 导出 + 发布
+    - cron: "0 0 * * *"      # 08:00 CST 日报后再发布一次
+    - cron: "15 0 * * 1"     # 08:15 CST 周一 周报
+  workflow_dispatch:
+    inputs:
+      report:
+        description: "额外生成哪份报告"
+        type: choice
+        default: none
+        options: [none, daily, weekly]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      PYTHONUNBUFFERED: "1"
+      REPORT_TZ: Asia/Shanghai
+      ENABLE_SCHEDULER: "0"
+      USER_AGENT: ${{ secrets.USER_AGENT || 'USComputeIntel/0.1 (github actions; static site)' }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'USComputeIntel/0.1 (github actions; contact via repo)' }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || 'https://api.openai.com/v1' }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL || 'gpt-4o-mini' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 数据库不进仓库，用 cache 让条目跨运行累积。恢复取最近一份 key，
+      # 每次运行都存档：只存日报那次的话，中间抓到的条目会随运行结束丢失。
+      # 单库几 MB，7 天约百余个条目，远低于 10 GB 上限。
+      - name: Restore database
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/intel.db
+            data/intel.db-wal
+            data/intel.db-shm
+          key: intel-db-${{ github.run_id }}
+          restore-keys: intel-db-
+
+      - name: Initialise database
+        run: python scripts/init_db.py
+
+      # 单个源挂掉不该阻断发布：ingest 已按源记录错误并写 fetch_logs。
+      - name: Fetch sources
+        continue-on-error: true
+        run: python scripts/fetch_once.py
+
+      - name: Generate daily report
+        if: (github.event_name == 'workflow_dispatch' && inputs.report == 'daily') || github.event.schedule == '0 0 * * *'
+        continue-on-error: true
+        run: python scripts/generate_report.py daily
+
+      - name: Generate weekly report
+        if: (github.event_name == 'workflow_dispatch' && inputs.report == 'weekly') || github.event.schedule == '15 0 * * 1'
+        continue-on-error: true
+        run: python scripts/generate_report.py weekly
+
+      - name: Save database
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/intel.db
+            data/intel.db-wal
+            data/intel.db-shm
+          key: intel-db-${{ github.run_id }}
+
+      - name: Export static site
+        run: python scripts/export_static.py --force
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
