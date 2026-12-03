@@ -1,0 +1,53 @@
+{% macro vbadge(status) -%}
+<span class="badge {{ verification_class.get(status, 'warn') }}">{{ verification_labels.get(status, '待核验') }}</span>
+{%- endmacro %}
+
+{% macro cbadge(category) -%}
+<a class="tag cat-{{ category }}" href="{{ root }}/category/{{ category }}">{{ category_labels.get(category, category) }}</a>
+{%- endmacro %}
+
+{% macro meta(item) -%}
+<span class="src">{{ item.source_name or '未知来源' }}</span>
+<span class="sep">·</span>
+<time datetime="{{ item.published_at or item.fetched_at }}" title="{{ (item.published_at or item.fetched_at) | dt('%Y-%m-%d %H:%M') }}">{{ (item.published_at or item.fetched_at) | rel }}</time>
+{%- endmacro %}
+
+{% macro item_row(item, show_summary=true) -%}
+<article class="row" data-item
+         data-id="{{ item.id }}"
+         data-category="{{ item.category }}"
+         data-state="{{ item.state or '' }}"
+         data-source="{{ item.source_id or '' }}"
+         data-verification="{{ item.verification_status or '' }}"
+         data-ts="{{ item.ts_ms }}">
+  <div class="row-head">
+    {{ cbadge(item.category) }}
+    <a class="row-title" href="{{ root }}/item/{{ item.id }}">{{ item.title }}</a>
+  </div>
+  {% if show_summary and item.summary_zh %}
+  <p class="row-summary">{{ item.summary_zh }}</p>
+  {% endif %}
+  <div class="row-meta">
+    {{ meta(item) }}
+    {{ vbadge(item.verification_status) }}
+    {% if item.state %}<a class="chip" href="{{ root }}/category/{{ item.category }}?state={{ item.state }}">{{ item.state }}</a>{% endif %}
+    {% if item.mw %}<span class="chip mono">{{ '%g' % item.mw }} MW</span>{% endif %}
+    {% if item.amount %}<span class="chip mono">{{ item.amount }}</span>{% endif %}
+    {% if item.summary_method == 'llm' %}<span class="chip ghost" title="摘要由大模型生成">AI 摘要</span>{% endif %}
+    {% if item.related_list and item.related_list|length > 1 %}<span class="chip ghost">{{ item.related_list|length }} 源</span>{% endif %}
+    <a class="row-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro kpi(label, value, note='') -%}
+<div class="kpi">
+  <span class="kpi-label">{{ label }}</span>
+  <strong class="kpi-value">{{ value }}</strong>
+  {% if note %}<span class="kpi-note">{{ note }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro bar(value, max_value) -%}
+<span class="bar" style="--w: {{ (100 * value / (max_value or 1)) | round(1) }}%"></span>
+{%- endmacro %}

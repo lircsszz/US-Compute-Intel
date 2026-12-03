@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.title }} · 美国算力情报站{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{{ root }}/">总览</a> / <a href="{{ root }}/reports">报告</a> / {{ report.title }}</p>
+
+<section class="page-head">
+  <div>
+    <h1>{{ report.title }}</h1>
+    <p class="muted">报告日期 {{ report.report_date }} · 生成时间 {{ report.created_at | dt('%Y-%m-%d %H:%M') }} · {{ '日报' if report.kind == 'daily' else '周报' }}</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn" type="button" id="copy-md" data-target="report-md">复制 Markdown</button>
+    <a class="btn ghost" href="{{ root }}/reports/{{ report.id }}{{ '/download.md' if static_build else '/download' }}">下载 .md</a>
+  </div>
+</section>
+
+<div class="grid-2 report-grid">
+  <section class="panel report-body markdown">
+    {{ body | safe }}
+  </section>
+
+  <div class="side">
+    <section class="panel">
+      <div class="panel-head"><h2>Markdown 原文</h2><span class="muted small">可直接粘贴到飞书 / Notion</span></div>
+      <textarea id="report-md" class="md-box" readonly spellcheck="false">{{ report.content_md }}</textarea>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>其他报告</h2><a class="muted small" href="{{ root }}/reports">全部 →</a></div>
+      <ul class="plain">
+        {% for r in reports_list %}
+        <li><a href="{{ root }}/reports/{{ r.id }}" class="{{ 'strong' if r.id == report.id }}">{{ r.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

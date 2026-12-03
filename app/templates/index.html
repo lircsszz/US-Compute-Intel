@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row, kpi, bar %}
+
+{% block title %}总览 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>算力供给情报总览</h1>
+    <p class="muted">覆盖政策、数据中心项目、芯片供应链、电力与电网、企业资本、风险争议六条线。所有条目可回溯到原始来源。</p>
+  </div>
+  <div class="head-actions">
+    {% if not static_build %}<a class="btn" href="{{ root }}/admin/fetch" data-post="{{ root }}/admin/fetch">立即抓取</a>{% endif %}
+    <a class="btn ghost" href="{{ root }}/reports">生成 / 查看报告</a>
+  </div>
+</section>
+
+<section class="kpis">
+  {{ kpi('近 24 小时', stats.last24, '条新增') }}
+  {{ kpi('近 7 天', stats.last7, '条') }}
+  {{ kpi('数据中心项目', stats.projects, '累计条目') }}
+  {{ kpi('披露容量', (stats.total_mw | num) ~ ' MW', '项目类可提取合计') }}
+  {{ kpi('政策记录', stats.policies, '联邦 + 州级') }}
+  {{ kpi('覆盖州', stats.states, '个') }}
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>今日要闻</h2>
+      <span class="muted small">按核验等级 + 置信度 + 时间排序</span>
+    </div>
+    <div class="rows">
+      {% for item in top %}
+        {{ item_row(item) }}
+      {% else %}
+        <p class="empty">尚无数据。{% if not static_build %}点击「立即抓取」或{% endif %}运行 <code>python scripts/fetch_once.py</code>。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="panel">
+      <div class="panel-head"><h2>分类分布</h2><span class="muted small">近 30 天</span></div>
+      <ul class="dist">
+        {% set max_count = counts | map(attribute='count') | max %}
+        {% for row in counts %}
+        <li>
+          <a href="{{ root }}/category/{{ row.key }}">{{ row.label }}</a>
+          <span class="dist-bar">{{ bar(row.count, max_count) }}</span>
+          <span class="mono">{{ row.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>州级活跃度</h2><a class="muted small" href="{{ root }}/map">地图 →</a></div>
+      <ul class="dist">
+        {% set max_state = states[0][1].count if states else 1 %}
+        {% for name, s in states %}
+        <li>
+          <a href="{{ root }}/category/project?state={{ name }}">{{ name }}</a>
+          <span class="dist-bar">{{ bar(s.count, max_state) }}</span>
+          <span class="mono">{{ s.count }}</span>
+        </li>
+        {% else %}
+        <li class="muted">暂无州级信息</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>时间线</h2><span class="muted small">近 14 天</span></div>
+      <div class="spark">
+        {% set tmax = timeline | map(attribute='count') | max %}
+        {% for d in timeline %}
+        <div class="spark-col" title="{{ d.date }}：{{ d.count }} 条">
+          <span class="spark-bar" style="--h: {{ (100 * d.count / (tmax or 1)) | round(1) }}%"></span>
+          <span class="spark-label">{{ d.date[5:] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>最新报告</h2><a class="muted small" href="{{ root }}/reports">全部 →</a></div>
+      <ul class="plain">
+        {% for r in reports_list %}
+        <li><a href="{{ root }}/reports/{{ r.id }}">{{ r.title }}</a><span class="muted small"> {{ r.created_at | dt }}</span></li>
+        {% else %}
+        <li class="muted">尚未生成报告</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>最新时间线</h2>
+    <span class="muted small">最近 {{ days }} 天 · <a href="{{ api('items', limit=20) }}">JSON</a></span>
+  </div>
+  <div class="rows">
+    {% for item in recent %}
+      {{ item_row(item) }}
+    {% else %}
+      <p class="empty">该时间窗口暂无信息，可放宽到 /category/policy?days=30 查看。</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>政策追踪（最新）</h2><a class="muted small" href="{{ root }}/policies">完整表格 →</a></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>政策 / 法案</th><th>层级</th><th>状态</th><th>日期</th><th>核验</th></tr></thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td><a href="{{ p.source_url }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a></td>
+          <td>{{ p.jurisdiction }}</td>
+          <td>{{ p.status }}</td>
+          <td class="mono">{{ p.status_date }}</td>
+          <td>{{ p.verification_status }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">暂无政策记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

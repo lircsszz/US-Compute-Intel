@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row %}
+
+{% block title %}公司动态 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / 公司</p>
+    <h1>主要厂商动态</h1>
+    <p class="muted">从条目标题与摘要中识别的公司主体聚合。计数代表提及次数，不代表营收或订单规模。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>公司热度</h2><span class="muted small">{{ companies|length }} 个主体</span></div>
+  <div class="company-grid">
+    {% for c in companies %}
+    <a class="company-card" href="{{ root }}/company/{{ company_slug(c.name) }}">
+      <div class="company-head">
+        <strong>{{ c.name }}</strong>
+        <span class="mono">{{ c.count }}</span>
+      </div>
+      <div class="company-meta">
+        {% for cat in c.categories[:2] %}<span class="tag cat-{{ cat.key }}">{{ cat.label }}</span>{% endfor %}
+      </div>
+      <p class="company-preview">{{ c.recent[0].title if c.recent else '' }}</p>
+      <span class="muted small">最近 {{ c.last_seen | rel }}</span>
+    </a>
+    {% else %}
+    <p class="empty">暂无公司主体识别结果。</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>最近相关条目</h2></div>
+  <div class="rows">
+    {% for item in recent %}{{ item_row(item) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

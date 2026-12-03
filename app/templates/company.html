@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row %}
+
+{% block title %}{{ company }} · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / <a href="{{ root }}/companies">公司</a> / {{ company }}</p>
+    <h1>{{ company }}</h1>
+    <p class="muted">共 {{ rows|length }} 条提及记录，按时间倒序。资本开支与订单数据以原文披露为准。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>动态时间线</h2></div>
+  <div class="rows">
+    {% for item in rows %}
+      {{ item_row(item) }}
+    {% else %}
+      <p class="empty">暂无收录。可在抓取后重试，或换个主体名称（使用英文常用名）。</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}政策追踪 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / 政策追踪</p>
+    <h1>政策与立法追踪表</h1>
+    <p class="muted">状态口径：提出 → 审议 → 通过 → 生效 → 被诉 / 暂停。带「待核验」的记录需点回原文确认最新进展。</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn ghost" href="{{ root }}/category/policy?days=30">政策类情报 →</a>
+  </div>
+</section>
+
+<section class="kpis">
+  <div class="kpi"><span class="kpi-label">政策记录</span><strong class="kpi-value">{{ policies|length }}</strong><span class="kpi-note">联邦 + 州级</span></div>
+  {% for status, count in policy_counts.items() %}
+  <div class="kpi"><span class="kpi-label">{{ status or '未标注' }}</span><strong class="kpi-value">{{ count }}</strong><span class="kpi-note">核验状态</span></div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>追踪表</h2><span class="muted small">按日期倒序</span></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>政策 / 法案</th><th>层级</th><th>类型</th><th>状态</th><th>日期</th><th>核验</th><th>摘要</th><th>原文</th></tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td class="title-cell">{{ p.title }}</td>
+          <td>{{ p.jurisdiction }}</td>
+          <td>{{ p.policy_type }}</td>
+          <td><span class="status-pill">{{ p.status }}</span></td>
+          <td class="mono">{{ p.status_date }}</td>
+          <td>
+            {% if p.verification_status == 'verified' %}<span class="badge ok">已核验</span>
+            {% elif p.verification_status == 'pending' %}<span class="badge warn">待核验</span>
+            {% else %}<span class="badge cross">{{ p.verification_status or '—' }}</span>{% endif %}
+          </td>
+          <td class="summary-cell">{{ p.summary }}</td>
+          <td><a href="{{ p.source_url }}" target="_blank" rel="noopener noreferrer">{{ p.source_name or '原文' }} ↗</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="muted">暂无政策记录，运行 <code>python scripts/init_db.py</code> 载入种子数据。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>状态说明</h2></div>
+  <div class="legend-grid">
+    <div><strong>提出</strong><p>法案或规则草案已提交，尚未进入表决。</p></div>
+    <div><strong>审议</strong><p>委员会审议、听证、markup 或公开征求意见阶段。</p></div>
+    <div><strong>通过</strong><p>立法机构表决通过，等待签署或生效。</p></div>
+    <div><strong>生效</strong><p>已签署、已发布最终规则或已开始执行。</p></div>
+    <div><strong>被诉 / 暂停</strong><p>面临司法挑战、禁令、延期或暂缓执行。</p></div>
+    <div><strong>待核验</strong><p>仅有二手来源或信息未回溯到官方文本。</p></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row, cbadge, vbadge %}
+
+{% block title %}{{ item.title }} · 美国算力情报站{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{{ root }}/">总览</a> / <a href="{{ root }}/category/{{ item.category }}">{{ category_labels[item.category] }}</a> / 条目 #{{ item.id }}</p>
+
+<article class="detail">
+  <div class="detail-main">
+    <div class="detail-tags">
+      {{ cbadge(item.category) }}
+      {{ vbadge(item.verification_status) }}
+      <span class="muted small">置信度 {{ '%.2f' % (item.confidence or 0) }}</span>
+    </div>
+    <h1>{{ item.title }}</h1>
+
+    <div class="detail-meta">
+      <span>来源：<strong>{{ item.source_name or '未知' }}</strong></span>
+      <span>发布：{{ (item.published_at or item.fetched_at) | dt('%Y-%m-%d %H:%M') }}</span>
+      <span>抓取：{{ item.fetched_at | dt('%Y-%m-%d %H:%M') }}</span>
+      {% if item.state %}<span>州：<a href="{{ root }}/category/{{ item.category }}?state={{ item.state }}">{{ item.state }}</a></span>{% endif %}
+      {% if item.amount %}<span>金额：{{ item.amount }}</span>{% endif %}
+      {% if item.mw %}<span>容量：{{ '%g' % item.mw }} MW</span>{% endif %}
+      {% if item.status %}<span>状态：{{ item.status }}</span>{% endif %}
+    </div>
+
+    <section class="box">
+      <h2>中文摘要</h2>
+      <p class="summary">{{ item.summary_zh or '暂无摘要' }}</p>
+      <p class="muted small">
+        摘要方式：{{ '大模型生成' if item.summary_method == 'llm' else ('人工整理' if item.summary_method == 'manual' else '规则模板') }}
+        {% if item.summary_method == 'rule' %}（未配置 LLM_API_KEY 时的降级结果，仅复述抽取字段，请以原文为准）{% endif %}
+      </p>
+    </section>
+
+    {% if item.raw_summary %}
+    <section class="box">
+      <h2>原文摘要（机器抓取，未翻译）</h2>
+      <p class="raw">{{ item.raw_summary }}</p>
+    </section>
+    {% endif %}
+
+    <section class="box">
+      <h2>结构化字段</h2>
+      <table class="tbl compact">
+        <tbody>
+          <tr><th>事件类型</th><td>{{ category_labels.get(item.category, item.category) }}</td></tr>
+          <tr><th>标签</th><td>{% for t in item.tags_list %}<span class="chip">{{ category_labels.get(t, t) }}</span>{% else %}—{% endfor %}</td></tr>
+          <tr><th>主体</th><td>{% for e in item.entities_list %}<a class="chip" href="{{ root }}/company/{{ company_slug(e) }}">{{ e }}</a>{% else %}—{% endfor %}</td></tr>
+          <tr><th>州 / 国家</th><td>{{ item.state or '—' }}</td></tr>
+          <tr><th>金额</th><td>{{ item.amount or '待核验' }}</td></tr>
+          <tr><th>MW</th><td>{{ ('%g' % item.mw) if item.mw else '待核验' }}</td></tr>
+          <tr><th>状态</th><td>{{ item.status or '—' }}</td></tr>
+          <tr><th>核验状态</th><td>{{ vbadge(item.verification_status) }}</td></tr>
+          <tr><th>事件指纹</th><td class="mono small">{{ item.fingerprint }}</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small">金额、MW、日期仅在原文明确给出时填写；缺失或无法核实时标注「待核验」，不做推测。</p>
+    </section>
+
+    <section class="box">
+      <h2>来源与关联报道</h2>
+      <ul class="plain">
+        {% for s in item.related_list %}
+        <li>
+          <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.name }}</a>
+          {% if loop.first %}<span class="badge ok">原始抓取</span>{% else %}<span class="badge cross">同事件</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <p><a class="btn" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a></p>
+    </section>
+  </div>
+
+  <aside class="detail-side">
+    <section class="panel">
+      <div class="panel-head"><h2>相关条目</h2></div>
+      <ul class="plain">
+        {% for r in related %}
+        <li>
+          <a href="{{ root }}/item/{{ r.id }}">{{ r.title }}</a>
+          <span class="muted small">{{ (r.published_at or r.fetched_at) | dt }}</span>
+        </li>
+        {% else %}
+        <li class="muted">暂无</li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>政策背景</h2><a class="muted small" href="{{ root }}/policies">全部 →</a></div>
+      <ul class="plain">
+        {% for p in policies %}
+        <li><a href="{{ p.source_url }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a><span class="muted small"> {{ p.status }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</article>
+{% endblock %}

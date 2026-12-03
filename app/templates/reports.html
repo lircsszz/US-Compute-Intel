@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}日报 / 周报 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / 报告</p>
+    <h1>日报与周报</h1>
+    <p class="muted">日报覆盖前一日 08:00 至当日 08:00（{{ report_tz }}），周报覆盖近 7 天。可在线查看、复制或导出 Markdown。</p>
+  </div>
+  {% if not static_build %}
+  <div class="head-actions">
+    <a class="btn" href="#" data-post="{{ root }}/admin/report/daily">生成今日日报</a>
+    <a class="btn ghost" href="#" data-post="{{ root }}/admin/report/weekly">生成周报</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>历史报告</h2><span class="muted small">{{ reports_list|length }} 份</span></div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>标题</th><th>类型</th><th>报告日期</th><th>生成时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for r in reports_list %}
+        <tr>
+          <td class="title-cell"><a href="{{ root }}/reports/{{ r.id }}">{{ r.title }}</a></td>
+          <td>{{ '日报' if r.kind == 'daily' else '周报' }}</td>
+          <td class="mono">{{ r.report_date }}</td>
+          <td class="mono muted">{{ r.created_at | dt('%Y-%m-%d %H:%M') }}</td>
+          <td class="actions">
+            <a href="{{ root }}/reports/{{ r.id }}">查看</a>
+            <a href="{{ root }}/reports/{{ r.id }}{{ '/download.md' if static_build else '/download' }}">Markdown</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">尚未生成报告{% if not static_build %}。点击上方按钮，或运行 <code>python scripts/generate_report.py daily</code>{% endif %}。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>自动生成规则</h2></div>
+  <div class="legend-grid">
+    <div><strong>日报</strong><p>每天 08:00（{{ report_tz }}）生成，窗口为前一日 08:00 至当日 08:00。</p></div>
+    <div><strong>周报</strong><p>每周一 08:00 生成，窗口为近 7 天。</p></div>
+    <div><strong>排序</strong><p>核验等级 → 置信度 → 发布时间。已核验的官方来源优先。</p></div>
+    <div><strong>内容</strong><p>一页结论、今日要点、六类分节、政策追踪、待核验清单、数据源状态。</p></div>
+    <div><strong>导出</strong><p>报告详情页可一键复制 Markdown，或下载 .md 文件。</p></div>
+    <div><strong>落盘</strong><p>同时写入 <code>reports/YYYY-MM-DD-daily.md</code>，便于归档与版本管理。</p></div>
+  </div>
+</section>
+{% endblock %}

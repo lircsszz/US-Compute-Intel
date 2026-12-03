@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}数据源与采集说明 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / 数据源</p>
+    <h1>数据源健康状态</h1>
+    <p class="muted">每个源标注类型、抓取方式与最近一次结果。超过 6 小时未成功抓取标记为「超时」。</p>
+  </div>
+  <div class="head-actions">
+    {% if not static_build %}<a class="btn" href="#" data-post="{{ root }}/admin/fetch">立即抓取全部</a>{% endif %}
+    <a class="btn ghost" href="{{ api('sources') }}">JSON</a>
+  </div>
+</section>
+
+{% if fetch_state.running %}
+<div class="alert-bar info"><strong>抓取进行中</strong><span>页面稍后刷新可查看结果。</span></div>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>启用中的数据源</h2>
+    <span class="muted small">{{ sources | selectattr('enabled') | list | length }} 个启用</span>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>名称</th><th>类型</th><th>方式</th><th>状态</th><th>最近抓取</th><th>条目</th><th>错误</th><th>地址</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sources %}
+        <tr class="{{ 'row-off' if not s.enabled }}">
+          <td class="title-cell">{{ s.name }}{% if not s.enabled %}<span class="badge ghost">已停用</span>{% endif %}</td>
+          <td>{{ source_type_labels.get(s.type, s.type) }}</td>
+          <td class="mono">{{ s.method }}</td>
+          <td>
+            {% if not s.enabled %}<span class="badge ghost">停用</span>
+            {% elif s.last_status == 'ok' %}<span class="badge ok">正常</span>
+            {% elif s.last_status == 'empty' %}<span class="badge cross">无新增</span>
+            {% elif s.last_status == 'error' %}<span class="badge err">失败</span>
+            {% else %}<span class="badge warn">未运行</span>{% endif %}
+            {% if s.stale and s.enabled %}<span class="badge warn">超时</span>{% endif %}
+          </td>
+          <td class="mono muted">{{ s.last_fetch_at | dt('%m-%d %H:%M') }}</td>
+          <td class="mono">{{ s.item_count }}</td>
+          <td class="err-cell">{{ s.last_error or '' }}</td>
+          <td class="url-cell"><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer" title="{{ s.url }}">{{ s.url }}</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="muted">数据源尚未同步，运行 <code>python scripts/init_db.py</code>。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>采集策略</h2></div>
+    <ul class="bullets">
+      <li>只保存标题、中文摘要、来源、时间与原文链接，不存储全文。</li>
+      <li>官方来源（.gov / .mil / .us 及白宫、DOE、联邦公报、SEC 等）自动标记「已核验」。</li>
+      <li>同一事件被两家以上独立来源报道时标记「多源交叉」；其余标「待核验」。</li>
+      <li>没有原始链接、或只有聚合器转发而无出处的条目不入库。</li>
+      <li>默认每 2 小时抓取一次；失败重试 3 次并记录到 <code>fetch_logs</code>。</li>
+      <li>Google News 链接为跳转链接，去重以标题相似度 + 事件指纹为主。</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>版权与合规</h2></div>
+    <ul class="bullets">
+      <li>遵循各站点 robots.txt 与付费墙限制，不绕过登录或反爬措施。</li>
+      <li>摘要为压缩转述，不替代原文；所有条目可点击回原文。</li>
+      <li>金额、MW、日期仅在原文明确给出时填写，缺失标注「待核验」。</li>
+      <li>中文媒体只作为线索来源，需回溯到原始英文报道后才计入。</li>
+      <li>{% if static_build %}本页为静态导出，采集由 GitHub Actions 定时执行；数据源健康状态随每次构建刷新。{% else %}本站在本机运行，数据存于 <code>data/intel.db</code>，不上传第三方。{% endif %}</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

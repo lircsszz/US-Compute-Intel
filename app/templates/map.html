@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row %}
+
+{% block title %}项目地图 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / 项目地图</p>
+    <h1>州级项目分布</h1>
+    <p class="muted">按条目中识别出的州统计。方格图不是地理地图，用于快速比较各州活跃度；颜色越深条目越多。</p>
+  </div>
+  {% if static_build %}
+  <div class="inline-form">
+    {% for key in categories %}
+    <a class="btn {{ '' if current_category == key else 'ghost' }}" href="{{ root }}/map/{{ key }}">{{ category_labels[key] }}</a>
+    {% endfor %}
+    <a class="btn {{ '' if not current_category else 'ghost' }}" href="{{ root }}/map">全部类别</a>
+  </div>
+  {% else %}
+  <form class="inline-form" method="get" action="{{ root }}/map">
+    <select name="category" onchange="this.form.submit()">
+      <option value="">全部类别</option>
+      {% for key in categories %}
+      <option value="{{ key }}" {{ 'selected' if current_category == key }}>{{ category_labels[key] }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</section>
+
+<div class="grid-2 map-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>美国州级方格图</h2>
+      <span class="muted small">数值为条目数 / 披露 MW</span>
+    </div>
+    <div class="tilemap" style="--cols: 12; --rows: 8;">
+      {% for t in tiles %}
+      <a class="tile {{ 'has' if t.count }} {{ 'hot' if t.count >= (max_count * 0.6) }}"
+         href="{{ (root ~ '/category/' ~ (current_category or 'project') ~ '?state=' ~ t.abbr) if t.count else '#' }}"
+         style="grid-column: {{ t.col + 1 }}; grid-row: {{ t.row + 1 }};"
+         title="{{ t.abbr }}：{{ t.count }} 条{% if t.mw %} · {{ '%g' % t.mw }} MW{% endif %}">
+        <span class="tile-abbr">{{ t.abbr }}</span>
+        {% if t.count %}
+        <span class="tile-count">{{ t.count }}</span>
+        {% if t.mw %}<span class="tile-mw">{{ '%g' % t.mw }}</span>{% endif %}
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    <p class="muted small">灰色表示本周期没有识别到该州信息；点击有色方格进入该州筛选结果。</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>州级明细</h2><span class="muted small">{{ state_stats|length }} 个州有记录</span></div>
+    <div class="table-wrap">
+      <table class="tbl compact">
+        <thead><tr><th>州</th><th>条目</th><th>MW</th><th>最近</th></tr></thead>
+        <tbody>
+          {% for name, s in state_rows %}
+          <tr>
+            <td><a href="{{ root }}/category/{{ current_category or 'project' }}?state={{ name }}">{{ name }}</a></td>
+            <td class="mono">{{ s.count }}</td>
+            <td class="mono">{{ ('%g' % s.mw) if s.mw else '—' }}</td>
+            <td class="mono muted">{{ s.last_seen | dt }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">暂无州级信息</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>按州查看条目</h2><span class="muted small">仅显示已识别州的条目</span></div>
+  {% for name, list in by_state.items() | sort %}
+  <details class="state-block" {{ 'open' if loop.index <= 2 }}>
+    <summary><strong>{{ name }}</strong> <span class="mono muted">{{ list|length }}</span></summary>
+    <div class="rows">
+      {% for item in list[:8] %}{{ item_row(item) }}{% endfor %}
+    </div>
+  </details>
+  {% else %}
+  <p class="empty">暂无带州字段的条目。抓取后系统会从标题与摘要中识别州名与两位缩写。</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}美国算力情报站{% endblock %}</title>
+<link rel="stylesheet" href="{{ root }}/static/style.css">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("uci-theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body{% block body_attr %}{% endblock %}>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ root }}/">
+      <span class="brand-mark">US<span>·</span>CI</span>
+      <span class="brand-text">
+        <strong>美国算力情报站</strong>
+        <small>US Compute Intelligence</small>
+      </span>
+    </a>
+    <form class="quick-search" action="{{ root }}/search" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索标题 / 主体 / 摘要，如 Nvidia、Texas、moratorium" aria-label="搜索">
+      <button type="submit">检索</button>
+    </form>
+    <div class="topbar-meta">
+      <div class="meta-line">
+        <span class="dot {{ 'ok' if source_total and source_ok == source_total else ('warn' if source_ok else 'err') }}"></span>
+        <span>数据源 {{ source_ok }}/{{ source_total }} 正常</span>
+      </div>
+      <div class="meta-line muted">最后更新 {{ stats.last_updated | rel }}</div>
+      <button class="theme-toggle" type="button" data-theme-toggle title="切换深浅色">◐</button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <a href="{{ root }}/" class="{{ 'on' if active == 'home' }}">总览</a>
+    {% for key in categories %}
+    <a href="{{ root }}/category/{{ key }}" class="{{ 'on' if active == key }}">{{ category_labels[key] }}</a>
+    {% endfor %}
+    <a href="{{ root }}/map" class="{{ 'on' if active == 'map' }}">项目地图</a>
+    <a href="{{ root }}/policies" class="{{ 'on' if active == 'policies' }}">政策追踪</a>
+    <a href="{{ root }}/companies" class="{{ 'on' if active == 'companies' }}">公司</a>
+    <a href="{{ root }}/reports" class="{{ 'on' if active == 'reports' }}">日报 / 周报</a>
+    <a href="{{ root }}/sources" class="{{ 'on' if active == 'sources' }}">数据源</a>
+  </nav>
+</header>
+
+{% if bad_sources %}
+<div class="alert-bar">
+  <strong>抓取异常</strong>
+  <span>
+    {% for s in bad_sources[:4] %}
+      {{ s.name }}{% if s.last_error %}<em title="{{ s.last_error }}">（{{ s.last_error[:48] }}）</em>{% endif %}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+    {% if bad_sources|length > 4 %} 等 {{ bad_sources|length }} 个源{% endif %}
+  </span>
+  <a href="{{ root }}/sources">查看状态</a>
+</div>
+{% endif %}
+
+<main class="shell">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><strong>免责声明</strong>：本站仅聚合公开信息并提供原文链接，摘要由规则或 AI 辅助生成，可能与原文存在偏差；金额、MW、日期等字段在无法核验时标注为「待核验」。内容仅供参考，不构成投资建议。</p>
+    <p class="muted">时间统一按 {{ report_tz }} 显示 · 抓取间隔与报告时间可在 <code>.env</code> 中配置 · 不存储原文全文，仅保留标题、摘要与链接。</p>
+    <p class="muted"><a href="{{ root }}/sources">数据源与采集说明</a> · <a href="{{ api_stats_url }}">公开数据接口</a> · <a href="{{ root }}/feed.md">今日日报 Markdown</a></p>
+  </div>
+</footer>
+<script src="{{ root }}/static/app.js"></script>
+{% if static_build %}<script src="{{ root }}/static/static-filters.js"></script>{% endif %}
+</body>
+</html>
