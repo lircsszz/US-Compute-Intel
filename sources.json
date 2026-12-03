@@ -195,7 +195,7 @@
       "id": "thinktank_epoch_ai",
       "name": "Epoch AI · 算力趋势与数据中心研究",
       "type": "think_tank",
-      "url": "https://epochai.substack.com/feed",
+      "url": "https://news.google.com/rss/search?q=(site%3Aepoch.ai+OR+site%3Aepochai.substack.com)+(compute+OR+%22data+center%22+OR+chip+OR+GPU+OR+AI)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
       "method": "rss",
       "category_hint": "project",
       "enabled": true
@@ -240,7 +240,7 @@
       "id": "thinktank_itif",
       "name": "ITIF（美国信息技术与创新基金会）· 半导体与算力政策",
       "type": "think_tank",
-      "url": "https://itif.org/feed/rss.xml",
+      "url": "https://news.google.com/rss/search?q=site%3Aitif.org+(compute+OR+%22data+center%22+OR+semiconductor+OR+%22AI+chip%22+OR+GPU)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
       "method": "rss",
       "category_hint": "chip",
       "enabled": true
@@ -267,7 +267,7 @@
       "id": "thinktank_scsp",
       "name": "SCSP（特别竞争研究项目）· AI基础设施与竞争力",
       "type": "think_tank",
-      "url": "https://scsp222.substack.com/feed",
+      "url": "https://news.google.com/rss/search?q=(site%3Ascsp.ai+OR+site%3Ascsp222.substack.com)+(compute+OR+%22data+center%22+OR+semiconductor+OR+chip+OR+AI)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
       "method": "rss",
       "category_hint": "policy",
       "enabled": true
@@ -312,7 +312,7 @@
       "id": "thinktank_bruegel",
       "name": "Bruegel（欧洲布鲁盖尔研究所）· 欧美AI算力政策",
       "type": "think_tank",
-      "url": "https://www.bruegel.org/rss?type=pub",
+      "url": "https://news.google.com/rss/search?q=site%3Abruegel.org+(%22AI+compute%22+OR+%22data+center%22+OR+semiconductor+OR+%22AI+chip%22+OR+AI)+when%3A180d&hl=en-US&gl=US&ceid=US%3Aen",
       "method": "rss",
       "category_hint": "policy",
       "enabled": true
