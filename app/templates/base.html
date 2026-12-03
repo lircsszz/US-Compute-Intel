@@ -42,6 +42,7 @@
     {% for key in categories %}
     <a href="{{ root }}/category/{{ key }}" class="{{ 'on' if active == key }}">{{ category_labels[key] }}</a>
     {% endfor %}
+    <a href="{{ root }}/think-tanks" class="{{ 'on' if active == 'think_tanks' }}">国际智库</a>
     <a href="{{ root }}/map" class="{{ 'on' if active == 'map' }}">项目地图</a>
     <a href="{{ root }}/policies" class="{{ 'on' if active == 'policies' }}">政策追踪</a>
     <a href="{{ root }}/companies" class="{{ 'on' if active == 'companies' }}">公司</a>

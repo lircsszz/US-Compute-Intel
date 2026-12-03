@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row %}
+
+{% block title %}国际智库 · 美国算力情报站{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="crumb"><a href="{{ root }}/">总览</a> / 国际智库</p>
+    <h1>国际智库算力报告</h1>
+    <p class="muted">汇总 {{ think_tank_sources|length }} 家国际知名智库的算力、芯片、数据中心与政策报告，共 <span data-item-count>{{ rows|length }}</span> 条。支持按智库机构、分类、时间与关键词筛选。</p>
+  </div>
+</section>
+
+<form class="filters" method="get" action="{{ root }}/think-tanks">
+  <label>智库机构
+    <select name="source">
+      <option value="">全部智库</option>
+      {% for s in think_tank_sources %}
+      <option value="{{ s.id }}" {{ 'selected' if filters.source == s.id }}>{{ s.name }} ({{ s.item_count }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>分类
+    <select name="category">
+      <option value="">全部</option>
+      {% for key in categories %}
+      <option value="{{ key }}" {{ 'selected' if filters.category == key }}>{{ category_labels[key] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>时间
+    <select name="days">
+      <option value="">全部</option>
+      {% for d in [7, 14, 30, 90, 180] %}
+      <option value="{{ d }}" {{ 'selected' if filters.days == d }}>近 {{ d }} 天</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="grow">关键词
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="标题 / 摘要 / 智库 / 主体">
+  </label>
+  <button class="btn" type="submit">筛选</button>
+  <a class="btn ghost" href="{{ root }}/think-tanks">重置</a>
+</form>
+
+<div class="cat-strip">
+  <a href="{{ root }}/think-tanks" class="{{ 'on' if not filters.source }}">全部智库 <span class="mono">{{ rows|length }}</span></a>
+  {% for s in think_tank_sources %}
+  <a href="{{ root }}/think-tanks?source={{ s.id }}" class="{{ 'on' if filters.source == s.id }}">{{ s.name.split('·')[0].strip() }} <span class="mono">{{ s.item_count }}</span></a>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  <div class="rows">
+    {% for item in rows %}
+      {{ item_row(item) }}
+    {% else %}
+      <p class="empty">当前筛选条件下暂无智库报告。试试放宽时间范围或清空关键词。</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

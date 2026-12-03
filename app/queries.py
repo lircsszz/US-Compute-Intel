@@ -300,3 +300,52 @@ def policy_counts(conn: sqlite3.Connection) -> dict[str, int]:
         "SELECT verification_status, COUNT(*) AS count FROM policies GROUP BY verification_status"
     ).fetchall()
     return {row["verification_status"]: row["count"] for row in rows}
+
+
+def think_tank_sources(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute(
+        """
+        SELECT * FROM sources
+        WHERE type = 'think_tank'
+        ORDER BY item_count DESC, name ASC
+        """
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def think_tank_items(
+    conn: sqlite3.Connection,
+    *,
+    limit: int = 300,
+    source_id: str | None = None,
+    category: str | None = None,
+    days: int | None = None,
+    q: str | None = None,
+) -> list[dict]:
+    where = ["s.type = 'think_tank'"]
+    params: list[object] = []
+    if source_id:
+        where.append("i.source_id = ?")
+        params.append(source_id)
+    if category:
+        where.append("i.category = ?")
+        params.append(category)
+    if days:
+        cutoff = (utc_now() - timedelta(days=days)).isoformat()
+        where.append("i.published_at >= ?")
+        params.append(cutoff)
+    if q:
+        like = f"%{q.strip()}%"
+        where.append("(i.title LIKE ? OR i.summary_zh LIKE ? OR i.raw_summary LIKE ? OR i.source_name LIKE ?)")
+        params.extend([like, like, like, like])
+    sql = f"""
+        SELECT i.*
+        FROM items i
+        JOIN sources s ON i.source_id = s.id
+        WHERE {' AND '.join(where)}
+        ORDER BY i.published_at DESC, i.id DESC
+        LIMIT ?
+    """
+    params.append(limit)
+    rows = conn.execute(sql, params).fetchall()
+    return [dict(row) for row in rows]

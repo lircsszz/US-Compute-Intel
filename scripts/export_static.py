@@ -68,6 +68,7 @@ def export(out: Path, limit: int) -> dict[str, int]:
             counts["html"] += 1
 
         render(0, "index.html", pages.index_context(conn), "index.html")
+        render(1, "think_tanks.html", pages.think_tanks_context(conn, limit=500), "think-tanks/index.html")
         render(1, "map.html", pages.map_context(conn), "map/index.html")
         render(1, "policies.html", pages.policies_context(conn), "policies/index.html")
         render(1, "companies.html", pages.companies_context(conn), "companies/index.html")

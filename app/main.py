@@ -93,6 +93,24 @@ def item_page(request: Request, item_id: int):
         conn.close()
 
 
+@app.get("/think-tanks", response_class=HTMLResponse)
+def think_tanks_page(
+    request: Request,
+    source: str | None = None,
+    category: str | None = None,
+    days: int | None = Query(None, ge=1, le=365),
+    q: str | None = None,
+):
+    conn = _conn()
+    try:
+        ctx = pages.think_tanks_context(
+            conn, source=source, category=category, days=days, q=q
+        )
+        return templates.TemplateResponse(request, "think_tanks.html", _with_request(ctx, request))
+    finally:
+        conn.close()
+
+
 @app.get("/map", response_class=HTMLResponse)
 def map_page(request: Request, category: str | None = None):
     conn = _conn()

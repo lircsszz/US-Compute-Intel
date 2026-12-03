@@ -352,3 +352,35 @@ def search_context(
         counts=queries.category_counts(conn, days=30),
     )
     return ctx
+
+
+def think_tanks_context(
+    conn: sqlite3.Connection,
+    *,
+    source: str | None = None,
+    category: str | None = None,
+    days: int | None = None,
+    q: str | None = None,
+    limit: int = 500,
+) -> dict:
+    rows = queries.think_tank_items(
+        conn,
+        limit=limit,
+        source_id=source,
+        category=category,
+        days=days,
+        q=q,
+    )
+    tt_sources = queries.think_tank_sources(conn)
+    ctx = base_context(conn, "think_tanks")
+    ctx.update(
+        rows=items_view(rows),
+        think_tank_sources=tt_sources,
+        filters={
+            "source": source or "",
+            "category": category or "",
+            "days": days or "",
+            "q": q or "",
+        },
+    )
+    return ctx
